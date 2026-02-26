@@ -115,9 +115,13 @@ func NewWrapper(
 		ctx:            xlog.NewContext(ctx, xl),
 	}
 
-	if baseInfo.HealthCheck.Type != "" && baseInfo.LocalPort > 0 {
+	if baseInfo.HealthCheck.Type != "" && (baseInfo.LocalPort > 0 || baseInfo.HealthCheck.HealthCheckPort > 0) {
 		pw.health = 1 // means failed
-		addr := net.JoinHostPort(baseInfo.LocalIP, strconv.Itoa(baseInfo.LocalPort))
+		healthCheckPort := baseInfo.HealthCheck.HealthCheckPort
+		if healthCheckPort <= 0 {
+			healthCheckPort = baseInfo.LocalPort
+		}
+		addr := net.JoinHostPort(baseInfo.LocalIP, strconv.Itoa(healthCheckPort))
 		pw.monitor = health.NewMonitor(pw.ctx, baseInfo.HealthCheck, addr,
 			pw.statusNormalCallback, pw.statusFailedCallback)
 		xl.Tracef("enable health check monitor")

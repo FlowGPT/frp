@@ -100,6 +100,9 @@ type HealthCheckConfig struct {
 	// HTTPHeaders specifies the headers to send with the health request, if
 	// the health check type is "http".
 	HTTPHeaders []HTTPHeader `json:"httpHeaders,omitempty"`
+	// HealthCheckPort specifies the port to use for health checking,
+	// if not set, the LocalPort will be used.
+	HealthCheckPort int `json:"healthCheckPort,omitempty"`
 }
 
 type DomainConfig struct {
